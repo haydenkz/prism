@@ -1,0 +1,130 @@
+{{define "options"}}
+{{- if .Notice}}
+<p class="notice"><svg class="icon"><use href="#i-alert"/></svg><span>{{.Notice}}</span></p>
+{{- end}}
+{{- if .Kind}}
+<div class="options" data-kind="{{.Kind}}">
+
+  {{if eq .Kind "image"}}
+  <div class="viewer viewer-image" id="viewer">
+    <img id="crop-image" alt="The image you chose">
+  </div>
+  <div class="row">
+    <span class="row-label">Crop</span>
+    <label class="toggle"><input type="checkbox" name="crop" id="crop-toggle"><span class="toggle-track"></span><span>Crop before converting</span></label>
+    <div class="pills pills-sm" id="aspects" role="group" aria-label="Aspect ratio" hidden>
+      <label class="pill"><input type="radio" name="aspect" value="" checked><span>Free</span></label>
+      <label class="pill"><input type="radio" name="aspect" value="1"><span>1:1</span></label>
+      <label class="pill"><input type="radio" name="aspect" value="1.3333"><span>4:3</span></label>
+      <label class="pill"><input type="radio" name="aspect" value="1.7778"><span>16:9</span></label>
+      <label class="pill"><input type="radio" name="aspect" value="0.5625"><span>9:16</span></label>
+    </div>
+    <output class="readout" id="crop-readout"></output>
+    <input type="hidden" name="crop_x" id="crop-x">
+    <input type="hidden" name="crop_y" id="crop-y">
+    <input type="hidden" name="crop_w" id="crop-w">
+    <input type="hidden" name="crop_h" id="crop-h">
+  </div>
+  <div class="row row-meta" id="meta-row">
+    <span class="row-label">Metadata</span>
+    <label class="toggle"><input type="checkbox" name="strip_metadata" id="strip-metadata"><span class="toggle-track"></span><span>Strip EXIF</span></label>
+    <span class="meta-summary" id="meta-summary"></span>
+    <button type="button" class="text-btn" id="meta-inspect" aria-expanded="false" aria-controls="meta-drawer" hidden>Inspect</button>
+  </div>
+  <div class="meta-drawer" id="meta-drawer" hidden>
+    <dl class="meta-list" id="meta-list"></dl>
+  </div>
+  {{end}}
+
+  {{if eq .Kind "video"}}
+  <div class="viewer viewer-video" id="viewer">
+    <video id="media" playsinline preload="metadata" tabindex="-1"></video>
+    <button type="button" class="viewer-play" id="viewer-play" aria-label="Play"><svg class="icon"><use href="#i-play"/></svg></button>
+  </div>
+  {{template "trimmer" .}}
+  {{end}}
+
+  {{if eq .Kind "audio"}}
+  <audio id="media" preload="metadata" hidden></audio>
+  {{template "trimmer" .}}
+  {{end}}
+
+  {{range .Groups}}
+  <div class="row" role="group" aria-label="{{.Label}}">
+    <span class="row-label">{{.Label}}</span>
+    <div class="pills">
+      {{- range .Pills}}
+      <label class="pill"><input type="radio" name="format" value="{{.Value}}" data-hint="{{.Hint}}"{{if .Checked}} checked{{end}}><span>{{.Label}}</span></label>
+      {{- end}}
+    </div>
+  </div>
+  {{end}}
+
+  {{if .Qualities}}
+  <div class="row" role="group" aria-label="Quality" data-for="mp4">
+    <span class="row-label">Quality</span>
+    <div class="pills">
+      {{- range .Qualities}}
+      <label class="pill"><input type="radio" name="quality" value="{{.Value}}"{{if .Checked}} checked{{end}}><span>{{.Label}}</span></label>
+      {{- end}}
+    </div>
+  </div>
+  {{end}}
+
+  {{if eq .Kind "link"}}
+  <input type="hidden" name="title" id="link-title-field">
+  {{end}}
+
+  <div class="actions">
+    <p class="hint" id="format-hint"></p>
+    <button type="submit" class="btn btn-primary" id="submit"><span>{{.Submit}}</span></button>
+  </div>
+</div>
+{{- end}}
+{{end}}
+
+{{define "trimmer"}}
+<div class="trimmer" id="trimmer" data-state="loading">
+  <div class="transport">
+    <button type="button" class="icon-btn play" id="play" aria-label="Play">
+      <svg class="icon icon-play"><use href="#i-play"/></svg><svg class="icon icon-pause"><use href="#i-pause"/></svg>
+    </button>
+    <span class="clock"><output id="clock-now">0:00.0</output><span class="clock-total" id="clock-total"></span></span>
+    <button type="button" class="icon-btn mute" id="mute" aria-label="Mute" aria-pressed="false">
+      <svg class="icon icon-volume"><use href="#i-volume"/></svg><svg class="icon icon-muted"><use href="#i-muted"/></svg>
+    </button>
+  </div>
+
+  <div class="track" id="track">
+    <div class="lane" id="lane">
+      <canvas class="strip" id="strip"></canvas>
+      <div class="shade shade-start"></div>
+      <div class="shade shade-end"></div>
+      <div class="selection"></div>
+      <div class="scrubber" id="scrubber" aria-hidden="true"></div>
+      <div class="playhead" id="playhead"></div>
+      <button type="button" class="handle handle-start" id="handle-start" role="slider" aria-label="Start of the part to keep"><i></i></button>
+      <button type="button" class="handle handle-end" id="handle-end" role="slider" aria-label="End of the part to keep"><i></i></button>
+    </div>
+  </div>
+
+  <div class="trim-readout">
+    <label class="time-field" title="Press I to mark in at the playhead"><span>In</span><input type="text" id="trim-start-text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0:00"></label>
+    <label class="time-field" title="Press O to mark out at the playhead"><span>Out</span><input type="text" id="trim-end-text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="end"></label>
+    <output class="trim-length" id="trim-length"></output>
+    <button type="button" class="text-btn" id="trim-reset" hidden>Reset</button>
+  </div>
+  <p class="trim-note">No preview for this file in the browser. Type times like 1:30 to trim it anyway.</p>
+
+  <input type="hidden" name="trim_start" id="trim-start">
+  <input type="hidden" name="trim_end" id="trim-end">
+</div>
+{{end}}
+
+{{define "link"}}
+<span class="source-thumb source-thumb-wide">{{if .Thumb}}<img src="{{.Thumb}}" alt="">{{else}}<svg class="icon"><use href="#i-video"/></svg>{{end}}</span>
+<span class="source-text">
+  <span class="source-name" id="link-title">{{.Title}}</span>
+  <span class="source-meta">{{.Meta}}</span>
+</span>
+{{end}}

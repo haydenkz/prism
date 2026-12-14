@@ -1,0 +1,35 @@
+{{define "job"}}
+<article class="job" id="job-{{.ID}}" data-state="{{.State}}" data-progress="{{if .ShowPercent}}{{.Percent}}{{end}}"
+  {{- if .Active}} hx-get="/jobs/{{.ID}}" hx-trigger="every 1s, refresh" hx-swap="morph:outerHTML"{{end}}>
+  <span class="job-icon">
+    {{- if eq .State "done"}}<svg class="icon"><use href="#i-check"/></svg>
+    {{- else if eq .State "failed"}}<svg class="icon"><use href="#i-alert"/></svg>
+    {{- else}}<svg class="icon"><use href="#i-{{.Icon}}"/></svg>{{end -}}
+  </span>
+  <div class="job-body">
+    <h3 class="job-title" title="{{.Title}}">{{.Title}}</h3>
+    {{- if eq .State "failed"}}
+    <p class="job-meta"><span>{{.Detail}}</span></p>
+    <p class="job-error">{{.Status}}</p>
+    {{- else}}
+    <p class="job-meta"><span>{{.Detail}}</span><span class="job-status">{{.Status}}</span></p>
+    {{- end}}
+  </div>
+  <div class="job-actions">
+    {{- if .ShowPercent}}
+    <span class="job-percent">{{.Percent}}<small>%</small></span>
+    {{- end}}
+    {{- if eq .State "done"}}
+    {{- if eq .Icon "image"}}
+    <button type="button" class="btn btn-ghost btn-sm copy-image" data-copy-url="/jobs/{{.ID}}/file" title="Copy image to clipboard"><svg class="icon icon-copy"><use href="#i-copy"/></svg><svg class="icon icon-copied"><use href="#i-check"/></svg><span>Copy</span></button>
+    {{- end}}
+    <a class="btn btn-primary btn-sm" href="/jobs/{{.ID}}/file" download="{{.FileName}}"><svg class="icon"><use href="#i-download"/></svg>Download</a>
+    {{- end}}
+    <button type="button" class="icon-btn" hx-delete="/jobs/{{.ID}}" hx-target="#job-{{.ID}}" hx-swap="delete swap:240ms"
+      {{- if .Active}} aria-label="Cancel" title="Cancel"{{else}} aria-label="Remove" title="Remove"{{end}}><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  {{- if ne .State "failed"}}
+  <div class="job-bar{{if .Indeterminate}} is-indeterminate{{end}}"><i style="--p:{{.Percent}}%"></i></div>
+  {{- end}}
+</article>
+{{end}}

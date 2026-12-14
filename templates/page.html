@@ -1,0 +1,120 @@
+{{define "page"}}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"historyEnabled":false}'>
+  <title>Prism</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v={{.AssetVersion}}">
+  <link rel="stylesheet" href="/static/cropper.min.css?v={{.AssetVersion}}">
+  <link rel="stylesheet" href="/static/app.css?v={{.AssetVersion}}">
+  <noscript><style>.hero-still { visibility: visible; }</style></noscript>
+  <script defer src="/static/htmx.min.js?v={{.AssetVersion}}"></script>
+  <script defer src="/static/idiomorph-ext.min.js?v={{.AssetVersion}}"></script>
+  <script defer src="/static/cropper.min.js?v={{.AssetVersion}}"></script>
+  <script defer src="/static/app.js?v={{.AssetVersion}}"></script>
+</head>
+<body hx-ext="morph">
+
+<canvas class="light" id="light" aria-hidden="true"></canvas>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m22 8-6 4 6 4z"/></symbol>
+  <symbol id="i-audio" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.4 5.7 19.2 12 8.4 18.3z" fill="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-muted" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+</svg>
+
+<main class="shell">
+
+  <header class="hero">
+    <div class="hero-stage" id="stage">
+      <!-- Stands in for the light when the browser can't draw it. -->
+      <svg class="hero-still" viewBox="-66 -57 132 114" aria-hidden="true">
+        <defs>
+          <linearGradient id="still-ray" gradientUnits="userSpaceOnUse" x1="-340" y1="0" x2="-29" y2="0">
+            <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+            <stop offset="1" stop-color="#fff"/>
+          </linearGradient>
+          <linearGradient id="still-reach" gradientUnits="userSpaceOnUse" x1="29" y1="0" x2="340" y2="0">
+            <stop offset="0" stop-color="#fff"/>
+            <stop offset=".85" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+          <mask id="still-fade" maskUnits="userSpaceOnUse" x="20" y="-20" width="330" height="150">
+            <rect x="20" y="-20" width="330" height="150" fill="url(#still-reach)"/>
+          </mask>
+          <filter id="still-soft" filterUnits="userSpaceOnUse" x="10" y="-30" width="350" height="170">
+            <feGaussianBlur stdDeviation="3"/>
+          </filter>
+        </defs>
+        <line x1="-340" y1="31.3" x2="-29.04" y2="-6.84" stroke="url(#still-ray)" stroke-width="1.4"/>
+        <g mask="url(#still-fade)" filter="url(#still-soft)" opacity=".8">
+          <polygon fill="#ff4d4d" points="29.04,-6.84 30.58,-4.18 340,36.11 340,20.36"/>
+          <polygon fill="#ff9933" points="30.58,-4.18 32.12,-1.52 340,52.04 340,36.11"/>
+          <polygon fill="#ffd60a" points="32.12,-1.52 33.66,1.14 340,68.21 340,52.04"/>
+          <polygon fill="#3ddc84" points="33.66,1.14 35.2,3.8 340,84.7 340,68.21"/>
+          <polygon fill="#3b9eff" points="35.2,3.8 36.74,6.46 340,101.58 340,84.7"/>
+          <polygon fill="#a970ff" points="36.74,6.46 38.28,9.12 340,118.93 340,101.58"/>
+        </g>
+        <polygon points="0,-57 -66,57 66,57" fill="#0b0b0b" stroke="#e6e6e6" stroke-width="1.4" stroke-linejoin="round"/>
+        <polygon points="-29.04,-6.84 29.04,-6.84 38.28,9.12" fill="#fff" opacity=".28"/>
+      </svg>
+    </div>
+    <h1 class="title">Prism</h1>
+    <p class="hero-status" id="hero-status" role="status"></p>
+  </header>
+
+  <form id="composer" class="composer" data-mode="idle"
+        hx-post="/jobs" hx-encoding="multipart/form-data" hx-target="#jobs" hx-swap="afterbegin" hx-sync="this:drop">
+
+    <label class="link-field" for="url">
+      <svg class="icon"><use href="#i-link"/></svg>
+      <input id="url" name="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+             {{if .CanDownload}}placeholder="Paste a link from YouTube, TikTok, X, Vimeo…"{{else}}disabled placeholder="Links are unavailable: yt-dlp isn't installed"{{end}}>
+      <button type="button" class="icon-btn" id="url-clear" aria-label="Clear the link" hidden><svg class="icon"><use href="#i-x"/></svg></button>
+    </label>
+
+    <div class="or" aria-hidden="true">or</div>
+
+    <label class="dropzone" for="file">
+      <input id="file" name="file" type="file" class="visually-hidden">
+      <svg class="icon"><use href="#i-upload"/></svg>
+      <span class="dropzone-title">Drop a file here, or <span class="link">browse</span></span>
+      <span class="dropzone-sub">Video, audio or image, up to {{.MaxUpload}}</span>
+    </label>
+
+    <div class="source" id="source" hidden></div>
+
+    <div id="options"></div>
+
+    <p class="form-error" id="form-error" role="alert" hidden></p>
+
+    <div class="upload-bar" id="upload-bar" hidden><i></i></div>
+    <div class="drop-overlay" aria-hidden="true"><svg class="icon"><use href="#i-upload"/></svg>Drop it anywhere</div>
+  </form>
+
+  <section class="queue" aria-label="Queue">
+    <header class="queue-head">
+      <h2 class="section-label">Queue</h2>
+      <button type="button" class="text-btn" id="clear-finished" hidden>Clear finished</button>
+    </header>
+    <div id="jobs">{{range .Jobs}}{{template "job" .}}{{end}}</div>
+  </section>
+
+</main>
+</body>
+</html>
+{{end}}

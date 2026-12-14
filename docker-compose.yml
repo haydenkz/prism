@@ -1,0 +1,16 @@
+services:
+  prism:
+    build: .
+    ports:
+      - "6767:6767"
+    init: true
+    restart: unless-stopped
+    environment:
+      PRISM_WORKERS: "3"     # conversions running at once
+      PRISM_TTL: 1h          # how long finished files are kept
+      PRISM_MAX_UPLOAD: 2GB
+    volumes:
+      - work:/data
+
+volumes:
+  work:

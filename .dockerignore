@@ -1,0 +1,7 @@
+*
+!go.mod
+!main.go
+!internal
+!templates
+!static
+internal/**/*_test.go

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <clipPath id="tile">
+      <rect width="32" height="32" rx="7"/>
+    </clipPath>
+    <linearGradient id="glass" x1="14.5" y1="5.5" x2="14.5" y2="24.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1b1b1b"/>
+      <stop offset="1" stop-color="#060606"/>
+    </linearGradient>
+    <linearGradient id="wedge" x1="10.1" y1="14" x2="20.6" y2="16.2" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f0efe9" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#f0efe9" stop-opacity=".16"/>
+    </linearGradient>
+    <linearGradient id="ray" x1="0" y1="17.2" x2="10.3" y2="13.8" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f0efe9" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#f0efe9"/>
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#tile)">
+    <rect width="32" height="32" fill="#050505"/>
+
+    <!-- Incoming white ray -->
+    <polygon points="0,16.5 10.4,13.15 10.6,14.5 0,17.75" fill="url(#ray)"/>
+
+    <!-- Continuous optical spectrum fan (refracted downward, Snell's law) -->
+    <polygon points="18.8,13.65 19.35,14.7 32,16.85 32,14.2" fill="#f23838"/>
+    <polygon points="19.3,14.55 19.85,15.6 32,19.4 32,16.7" fill="#f7a825"/>
+    <polygon points="19.8,15.45 20.35,16.5 32,22.0 32,19.25" fill="#38cc78"/>
+    <polygon points="20.3,16.35 20.85,17.4 32,24.7 32,21.85" fill="#3690f5"/>
+    <polygon points="20.8,17.25 21.4,18.4 32,27.5 32,24.55" fill="#9e62f5"/>
+
+    <!-- Prism glass body and internal refraction wedge -->
+    <polygon points="14.5,5.5 4.5,24.5 24.5,24.5" fill="url(#glass)"/>
+    <polygon points="10.1,13.86 18.9,13.7 21.3,18.4" fill="url(#wedge)"/>
+    <polygon points="14.5,5.5 4.5,24.5 24.5,24.5" stroke="#f0efe9" stroke-width="1.65" stroke-linejoin="round"/>
+  </g>
+
+  <rect x=".5" y=".5" width="31" height="31" rx="6.5" stroke="#fff" stroke-opacity=".12"/>
+</svg>
