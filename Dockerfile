@@ -1,14 +1,15 @@
 # syntax=docker/dockerfile:1
 ARG TARGETARCH
 
-FROM golang:1.27-alpine AS build
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
+ARG TARGETOS TARGETARCH
 WORKDIR /src
 COPY go.mod main.go ./
 COPY internal ./internal
 COPY templates ./templates
 COPY static ./static
 # No third-party modules, so this needs no network.
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /prism .
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /prism .
 
 # yt-dlp's self-contained build, one stage per CPU architecture.
 FROM scratch AS ytdlp-amd64

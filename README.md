@@ -14,6 +14,25 @@ A self-hosted media converter and link downloader. Single Go binary, zero third-
 
 ## Run with Docker
 
+```yaml
+services:
+  prism:
+    image: ghcr.io/haydenkz/prism:latest
+    ports:
+      - "6767:6767"
+    init: true
+    restart: unless-stopped
+    environment:
+      PRISM_WORKERS: "3"
+      PRISM_TTL: 1h
+      PRISM_MAX_UPLOAD: 2GB
+    volumes:
+      - work:/data
+
+volumes:
+  work:
+```
+
 ```sh
 docker compose up -d
 ```
